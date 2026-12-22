@@ -1,0 +1,710 @@
+[
+    {
+        "id": "0bd3f053b1e344f2",
+        "type": "tab",
+        "label": "Sewer Monitoring",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "a95b010c58a80847",
+        "type": "sqlitedb",
+        "db": "data/sewers.db",
+        "mode": "RWC"
+    },
+    {
+        "id": "f06799fb01b91552",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "edc7f826f716630c",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094CE",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "7e9c0ad702e344d2",
+        "type": "ui-page",
+        "name": "Sewer Monitoring",
+        "ui": "f06799fb01b91552",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "edc7f826f716630c",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "b6c41e0d7f765be6",
+        "type": "ui-group",
+        "name": "Live readings",
+        "page": "7e9c0ad702e344d2",
+        "width": 12,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "4c7d3861cb4d0dd1",
+        "type": "amqp-broker",
+        "name": "rabbitmq",
+        "host": "localhost",
+        "port": 5672,
+        "vhost": "",
+        "tls": false,
+        "credsFromSettings": true
+    },
+    {
+        "id": "937eb27e6be8c12b",
+        "type": "inject",
+        "z": "0bd3f053b1e344f2",
+        "name": "initialize database ",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 230,
+        "y": 100,
+        "wires": [
+            [
+                "aa6203fb1e340daa"
+            ]
+        ]
+    },
+    {
+        "id": "aa6203fb1e340daa",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "table sql",
+        "func": "msg.topic = `CREATE TABLE IF NOT EXISTS sewer_data (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    node_id TEXT NOT NULL,\n    timestamp DATETIME NOT NULL,\n    flow_rate REAL,\n    water_level REAL,\n    temperature REAL,\n    ph_level REAL\n)`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 160,
+        "wires": [
+            [
+                "463928d581ba5331"
+            ]
+        ]
+    },
+    {
+        "id": "463928d581ba5331",
+        "type": "sqlite",
+        "z": "0bd3f053b1e344f2",
+        "mydb": "a95b010c58a80847",
+        "sqlquery": "msg.topic",
+        "sql": "",
+        "name": "sewer database",
+        "x": 540,
+        "y": 120,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ef010512922b27a7",
+        "type": "inject",
+        "z": "0bd3f053b1e344f2",
+        "name": "Node 1",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "0.5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 80,
+        "y": 280,
+        "wires": [
+            [
+                "a967609bc93b45f7"
+            ]
+        ]
+    },
+    {
+        "id": "b3a8a72340965907",
+        "type": "inject",
+        "z": "0bd3f053b1e344f2",
+        "name": "Node 2",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 80,
+        "y": 360,
+        "wires": [
+            [
+                "bebc26432d6e8153"
+            ]
+        ]
+    },
+    {
+        "id": "9450adec30da5850",
+        "type": "inject",
+        "z": "0bd3f053b1e344f2",
+        "name": "Node 3",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1.5",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 80,
+        "y": 440,
+        "wires": [
+            [
+                "a191255912e9869e"
+            ]
+        ]
+    },
+    {
+        "id": "ca277a85b9c689ce",
+        "type": "inject",
+        "z": "0bd3f053b1e344f2",
+        "name": "Node 4",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 80,
+        "y": 500,
+        "wires": [
+            [
+                "9afb6d87386bb5c7"
+            ]
+        ]
+    },
+    {
+        "id": "4a80c5e187a6af7b",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "Insert sql",
+        "func": "const d = msg.payload;\n\n// The values are sent separately from the SQL, so data can never change the query\nmsg.topic = `INSERT INTO sewer_data (node_id, timestamp, flow_rate, water_level, temperature, ph_level)\nVALUES ($1, $2, $3, $4, $5, $6)`;\nmsg.payload = [d.node_id, d.timestamp, d.flow_rate, d.water_level, d.temperature, d.ph_level];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 160,
+        "wires": [
+            [
+                "463928d581ba5331"
+            ]
+        ]
+    },
+    {
+        "id": "9cc21d31ac564b89",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "check",
+        "func": "const d = msg.payload;\n\nconst alerts = [];\n\nif (d.flow_rate > 80) {\n    alerts.push(`High flow at ${d.node_id}: ${d.flow_rate}`);\n}\n\nif (d.water_level > 2.5) {\n    alerts.push(`High water level at ${d.node_id}: ${d.water_level}`);\n}\n\nif (d.ph_level < 6.5 || d.ph_level > 8.0) {\n    alerts.push(`Abnormal pH at ${d.node_id}: ${d.ph_level}`);\n}\n\nif (!alerts.length) {\n    return null;   // no alert, stop here\n}\n\nmsg.payload = alerts.join(\" | \");\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 910,
+        "y": 380,
+        "wires": [
+            [
+                "32ceda3996fb8730"
+            ]
+        ]
+    },
+    {
+        "id": "8003c5a5bd0170c6",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "live",
+        "func": "let d = msg.payload;\nif (typeof d === \"string\") d = JSON.parse(d);\n\nconst filters = flow.get(\"filters\") || { node: \"All\", sensor: \"flow_rate\" };\n\n// Node filter\nif (filters.node !== \"All\" && d.node_id !== filters.node) {\n    return null;\n}\n\n// Decides which sensor to show\nlet value = d[filters.sensor];\nif (value === undefined) return null;\n\nmsg.topic = `${d.node_id} ${filters.sensor}`;\nmsg.payload = value;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 850,
+        "y": 500,
+        "wires": [
+            [
+                "083177bc5a9a6d64"
+            ]
+        ]
+    },
+    {
+        "id": "11eb1f8200e67ae2",
+        "type": "ui-dropdown",
+        "z": "0bd3f053b1e344f2",
+        "group": "b6c41e0d7f765be6",
+        "name": "",
+        "label": "Sensor",
+        "tooltip": "",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "Flow rate",
+                "value": "flow_rate",
+                "type": "str"
+            },
+            {
+                "label": "Water level",
+                "value": "water_level",
+                "type": "str"
+            },
+            {
+                "label": "Temperature",
+                "value": "temperature",
+                "type": "str"
+            },
+            {
+                "label": "pH level",
+                "value": "ph_level",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "sensorFilter",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": true,
+        "msgTrigger": "onChange",
+        "x": 200,
+        "y": 780,
+        "wires": [
+            [
+                "a2677cb2d6efa00d"
+            ]
+        ]
+    },
+    {
+        "id": "07f06d47587eb05b",
+        "type": "ui-dropdown",
+        "z": "0bd3f053b1e344f2",
+        "group": "b6c41e0d7f765be6",
+        "name": "",
+        "label": "Node",
+        "tooltip": "",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "All",
+                "value": "All",
+                "type": "str"
+            },
+            {
+                "label": "NODE-1",
+                "value": "NODE-1",
+                "type": "str"
+            },
+            {
+                "label": "NODE-2",
+                "value": "NODE-2",
+                "type": "str"
+            },
+            {
+                "label": "NODE-3",
+                "value": "NODE-3",
+                "type": "str"
+            },
+            {
+                "label": "NODE-4",
+                "value": "NODE-4",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "nodeFilter",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": true,
+        "msgTrigger": "onChange",
+        "x": 190,
+        "y": 700,
+        "wires": [
+            [
+                "a2677cb2d6efa00d"
+            ]
+        ]
+    },
+    {
+        "id": "a2677cb2d6efa00d",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "Store filters",
+        "func": "let filters = flow.get(\"filters\") || { node: \"All\", sensor: \"flow_rate\" };\n\nif (msg.topic === \"nodeFilter\") {\n    filters.node = msg.payload;\n} else if (msg.topic === \"sensorFilter\") {\n    filters.sensor = msg.payload;\n}\n\nflow.set(\"filters\", filters);\n\n// Clears chart whenever filter changes\nreturn { payload: [] };\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 740,
+        "wires": [
+            [
+                "083177bc5a9a6d64"
+            ]
+        ]
+    },
+    {
+        "id": "083177bc5a9a6d64",
+        "type": "ui-chart",
+        "z": "0bd3f053b1e344f2",
+        "group": "b6c41e0d7f765be6",
+        "name": "",
+        "label": "Live sensor values",
+        "order": 5,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "",
+        "ymax": "",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": "30",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "300",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 12,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1090,
+        "y": 520,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "32ceda3996fb8730",
+        "type": "ui-text",
+        "z": "0bd3f053b1e344f2",
+        "group": "b6c41e0d7f765be6",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "latest alert",
+        "label": "Latest alert",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": true,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1050,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "a967609bc93b45f7",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "generate data 1",
+        "func": "function rad(deg) {\n    return (deg * Math.PI) / 180;\n}\n\nconst now = Date.now();\nconst t = now / 1000;\n\n// NODE 1 DATA – phases: 0°, 90°, 180°, 240°\nconst node1 = {\n    node_id: \"NODE-1\",\n    timestamp: new Date().toISOString(),\n    flow_rate: parseFloat(\n        (50 + Math.random() * 20 + 15 * Math.sin(t / 30 + rad(0))).toFixed(2)\n    ),\n    water_level: parseFloat(\n        (1.5 + Math.random() * 0.5 + 0.3 * Math.sin(t / 45 + rad(90))).toFixed(2)\n    ),\n    temperature: parseFloat(\n        (18 + Math.random() * 4 + 2 * Math.sin(t / 60 + rad(180))).toFixed(2)\n    ),\n    ph_level: parseFloat(\n        (7.0 + Math.random() * 0.6 + 0.3 * Math.sin(t / 50 + rad(240))).toFixed(2)\n    )\n};\n\n// Send as object, not string\nmsg.topic = \"sewer/NODE-1/all\";\nmsg.payload = node1;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 280,
+        "y": 300,
+        "wires": [
+            [
+                "60704308a63e9b6d"
+            ]
+        ]
+    },
+    {
+        "id": "bebc26432d6e8153",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "generate data 2",
+        "func": "function rad(deg) {\n    return (deg * Math.PI) / 180;\n}\n\nconst now = Date.now();\nconst t = now / 1000;\n\n// NODE 2 DATA – different phases, e.g. 45°, 135°, 225°, 315°\nconst node2 = {\n    node_id: \"NODE-2\",\n    timestamp: new Date().toISOString(),\n    flow_rate: parseFloat(\n        (45 + Math.random() * 25 + 12 * Math.sin(t / 35 + rad(45))).toFixed(2)\n    ),\n    water_level: parseFloat(\n        (1.8 + Math.random() * 0.6 + 0.4 * Math.sin(t / 40 + rad(135))).toFixed(2)\n    ),\n    temperature: parseFloat(\n        (19 + Math.random() * 3.5 + 1.8 * Math.sin(t / 55 + rad(225))).toFixed(2)\n    ),\n    ph_level: parseFloat(\n        (7.2 + Math.random() * 0.5 + 0.25 * Math.sin(t / 48 + rad(315))).toFixed(2)\n    )\n};\n\nmsg.topic = \"sewer/NODE-2/all\";\nmsg.payload = node2;   \nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 380,
+        "wires": [
+            [
+                "60704308a63e9b6d"
+            ]
+        ]
+    },
+    {
+        "id": "a191255912e9869e",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "generate data 3",
+        "func": "function rad(deg) {\n    return (deg * Math.PI) / 180;\n}\n\nconst now = Date.now();\nconst t = now / 1000;\n\n// NODE 3 DATA – different phases, e.g. 30°, 120°, 210°, 300°\nconst node3 = {\n    node_id: \"NODE-3\",\n    timestamp: new Date().toISOString(),\n    flow_rate: parseFloat(\n        (55 + Math.random() * 18 + 10 * Math.sin(t / 40 + rad(30))).toFixed(2)\n    ),\n    water_level: parseFloat(\n        (2.0 + Math.random() * 0.7 + 0.35 * Math.sin(t / 50 + rad(120))).toFixed(2)\n    ),\n    temperature: parseFloat(\n        (20 + Math.random() * 3 + 2.2 * Math.sin(t / 65 + rad(210))).toFixed(2)\n    ),\n    ph_level: parseFloat(\n        (6.8 + Math.random() * 0.7 + 0.35 * Math.sin(t / 52 + rad(300))).toFixed(2)\n    )\n};\n\nmsg.topic = \"sewer/NODE-3/all\";\nmsg.payload = node3;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 260,
+        "y": 440,
+        "wires": [
+            [
+                "60704308a63e9b6d"
+            ]
+        ]
+    },
+    {
+        "id": "9afb6d87386bb5c7",
+        "type": "function",
+        "z": "0bd3f053b1e344f2",
+        "name": "generate data 4",
+        "func": "function rad(deg) {\n    return (deg * Math.PI) / 180;\n}\n\nconst now = Date.now();\nconst t = now / 1000;\n\n// NODE 4 DATA – different phases, e.g. 60°, 150°, 240°, 330°\nconst node4 = {\n    node_id: \"NODE-4\",\n    timestamp: new Date().toISOString(),\n    flow_rate: parseFloat(\n        (48 + Math.random() * 22 + 13 * Math.sin(t / 38 + rad(60))).toFixed(2)\n    ),\n    water_level: parseFloat(\n        (1.6 + Math.random() * 0.55 + 0.32 * Math.sin(t / 42 + rad(150))).toFixed(2)\n    ),\n    temperature: parseFloat(\n        (17 + Math.random() * 4.5 + 2.5 * Math.sin(t / 58 + rad(240))).toFixed(2)\n    ),\n    ph_level: parseFloat(\n        (7.1 + Math.random() * 0.55 + 0.28 * Math.sin(t / 46 + rad(330))).toFixed(2)\n    )\n};\n\nmsg.topic = \"sewer/NODE-4/all\";\nmsg.payload =node4;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 580,
+        "wires": [
+            [
+                "60704308a63e9b6d"
+            ]
+        ]
+    },
+    {
+        "id": "f198cff5c1bff605",
+        "type": "debug",
+        "z": "0bd3f053b1e344f2",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 840,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "60704308a63e9b6d",
+        "type": "amqp-out",
+        "z": "0bd3f053b1e344f2",
+        "name": "sewer.exchange",
+        "broker": "4c7d3861cb4d0dd1",
+        "exchangeName": "sewer.exchange",
+        "exchangeType": "direct",
+        "exchangeRoutingKey": "sewer.data",
+        "exchangeRoutingKeyType": "str",
+        "exchangeDurable": true,
+        "amqpProperties": "{\"headers\":{\"frame_max\":8192},\"frame_max\":8192,\"frameMax\":8192}",
+        "rpcTimeoutMilliseconds": 3000,
+        "outputs": 0,
+        "x": 630,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "f96a758e0d9ebfd3",
+        "type": "amqp-in",
+        "z": "0bd3f053b1e344f2",
+        "name": "sewer.data",
+        "broker": "4c7d3861cb4d0dd1",
+        "prefetch": 0,
+        "noAck": true,
+        "exchangeName": "sewer.exchange",
+        "exchangeType": "direct",
+        "exchangeRoutingKey": "sewer.data",
+        "exchangeDurable": true,
+        "queueName": "sewer.data",
+        "queueExclusive": false,
+        "queueDurable": true,
+        "queueAutoDelete": false,
+        "headers": "{}",
+        "x": 600,
+        "y": 220,
+        "wires": [
+            [
+                "4a80c5e187a6af7b",
+                "f198cff5c1bff605",
+                "9cc21d31ac564b89",
+                "8003c5a5bd0170c6"
+            ]
+        ]
+    }
+]

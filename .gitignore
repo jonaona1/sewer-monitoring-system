@@ -1,0 +1,8 @@
+node_modules/
+data/*.db
+data/*.db-*
+.config.*
+*.backup
+flows_cred.json
+lib/
+*.log
