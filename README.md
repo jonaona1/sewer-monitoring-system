@@ -1,8 +1,8 @@
 # Sewer Monitoring
 
-A live monitoring system for simulated sewer sensors. Four sensors send readings through a message queue, and the system stores them, checks them for problems and shows them on a dashboard.
+A distributed system for live monitoring of simulated sewer sensors. Four sensors send readings through a message queue, and the system stores them, checks them for problems and shows them on a dashboard.
 
-This was a university project for the course Software for Distributed Systems.
+This was a university project for the course Software for Distributed Systems at Universidad Loyola in Spain.
 
 ![Live dashboard](docs/dashboard.png)
 
